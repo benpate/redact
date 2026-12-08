@@ -26,25 +26,26 @@ func TestURL(t *testing.T) {
 
 	// Query values
 	check("no query", "https://example.com/path", "https://example.com/path")
-	check("query values", "https://example.com/v1/geocode/search?apiKey=SECRET&text=123+Main+St", "https://example.com/v1/geocode/search?apiKey=********&text=********")
-	check("sorted names", "https://example.com/?z=SECRET&a=SECRET", "https://example.com/?a=********&z=********")
-	check("repeated name", "https://example.com/?key=SECRET&key=SECRET", "https://example.com/?key=********")
-	check("empty value", "https://example.com/?debug=", "https://example.com/?debug=********")
+	check("query values", "https://example.com/v1/geocode/search?apiKey=SECRET&text=123+Main+St", "https://example.com/v1/geocode/search?apiKey=REDACTED&text=REDACTED")
+	check("sorted names", "https://example.com/?z=SECRET&a=SECRET", "https://example.com/?a=REDACTED&z=REDACTED")
+	check("repeated name", "https://example.com/?key=SECRET&key=SECRET", "https://example.com/?key=REDACTED")
+	check("empty value", "https://example.com/?debug=", "https://example.com/?debug=REDACTED")
 	check("empty query", "https://example.com/x?", "https://example.com/x")
 
 	// Query names
-	check("escaped name", "https://example.com/?a%20b=SECRET", "https://example.com/?a+b=********")
-	check("name with a delimiter", "https://example.com/?a%26b%3Dc=SECRET", "https://example.com/?a%26b%3Dc=********")
-	check("name with invalid UTF-8", "https://example.com/?%ff=SECRET", "https://example.com/?%FF=********")
-	check("valueless name is kept", "https://example.com/hook?SECRET", "https://example.com/hook?SECRET=********")
+	check("escaped name", "https://example.com/?a%20b=SECRET", "https://example.com/?a+b=REDACTED")
+	check("name with a delimiter", "https://example.com/?a%26b%3Dc=SECRET", "https://example.com/?a%26b%3Dc=REDACTED")
+	check("name with invalid UTF-8", "https://example.com/?%ff=SECRET", "https://example.com/?%FF=REDACTED")
+	check("valueless name is kept", "https://example.com/hook?SECRET", "https://example.com/hook?SECRET=REDACTED")
+	check("empty name", "https://example.com/?=SECRET", "https://example.com/?=REDACTED")
 
 	// Pairs that do not parse are dropped, not reported
-	check("malformed pair", "https://example.com/?good=SECRET&bad=%zzSECRET", "https://example.com/?good=********")
+	check("malformed pair", "https://example.com/?good=SECRET&bad=%zzSECRET", "https://example.com/?good=REDACTED")
 	check("semicolon", "https://example.com/?a=SECRET;b=SECRET", "https://example.com/")
 
 	// Userinfo
-	check("password", "https://user:SECRET@example.com/x", "https://user:%2A%2A%2A%2A%2A%2A%2A%2A@example.com/x")
-	check("empty password", "https://user:@example.com/x", "https://user:%2A%2A%2A%2A%2A%2A%2A%2A@example.com/x")
+	check("password", "https://user:SECRET@example.com/x", "https://user:REDACTED@example.com/x")
+	check("empty password", "https://user:@example.com/x", "https://user:REDACTED@example.com/x")
 	check("user without password", "https://user@example.com/x", "https://user@example.com/x")
 
 	// Fragments
@@ -52,11 +53,11 @@ func TestURL(t *testing.T) {
 	check("escaped fragment", "https://example.com/callback#a%2Fb", "https://example.com/callback")
 
 	// Parts that are kept as they are
-	check("server request", "/search?q=SECRET", "/search?q=********")
-	check("escaped path", "https://example.com/a%2Fb?k=SECRET", "https://example.com/a%2Fb?k=********")
+	check("server request", "/search?q=SECRET", "/search?q=REDACTED")
+	check("escaped path", "https://example.com/a%2Fb?k=SECRET", "https://example.com/a%2Fb?k=REDACTED")
 	check("path is kept", "https://example.com/signin/TOKEN", "https://example.com/signin/TOKEN")
-	check("opaque", "mailto:someone@example.com?subject=SECRET", "mailto:someone@example.com?subject=********")
-	check("IPv6 host and port", "https://[::1]:8080/x?k=SECRET", "https://[::1]:8080/x?k=********")
+	check("opaque", "mailto:someone@example.com?subject=SECRET", "mailto:someone@example.com?subject=REDACTED")
+	check("IPv6 host and port", "https://[::1]:8080/x?k=SECRET", "https://[::1]:8080/x?k=REDACTED")
 }
 
 // TestURL_Nil confirms a nil URL is reported as empty text
@@ -85,7 +86,7 @@ func TestURL_BuiltByHand(t *testing.T) {
 		Fragment:   "SECRET",
 	}
 
-	require.Equal(t, "https://user:%2A%2A%2A%2A%2A%2A%2A%2A@example.com/x?k=********", URL(&value))
+	require.Equal(t, "https://user:REDACTED@example.com/x?k=REDACTED", URL(&value))
 }
 
 // TestURL_DoesNotChangeItsArgument confirms the caller's URL, and its Userinfo, are unchanged
@@ -128,10 +129,10 @@ func TestURL_ManyParameters(t *testing.T) {
 func TestRedactedQuery(t *testing.T) {
 	require.Empty(t, redactedQuery(nil))
 	require.Empty(t, redactedQuery(url.Values{}))
-	require.Equal(t, "a=********&b+c=********", redactedQuery(url.Values{"b c": {"1", "2"}, "a": {}}))
+	require.Equal(t, "a=REDACTED&b+c=REDACTED", redactedQuery(url.Values{"b c": {"1", "2"}, "a": {}}))
 
 	// Names sort before they are escaped, so a high byte sorts last but escapes to "%FF"
-	require.Equal(t, "a%26b=********&%FF=********", redactedQuery(url.Values{"\xff": {"1"}, "a&b": {"2"}}))
+	require.Equal(t, "a%26b=REDACTED&%FF=REDACTED", redactedQuery(url.Values{"\xff": {"1"}, "a&b": {"2"}}))
 }
 
 // TestURLString covers text that parses, text that does not, and empty text
@@ -146,8 +147,8 @@ func TestURLString(t *testing.T) {
 	}
 
 	// Text that parses is redacted as URL redacts it
-	check("query and password", "https://user:SECRET@example.com/x?k=SECRET#SECRET", "https://user:%2A%2A%2A%2A%2A%2A%2A%2A@example.com/x?k=********")
-	check("server request", "/search?q=SECRET", "/search?q=********")
+	check("query and password", "https://user:SECRET@example.com/x?k=SECRET#SECRET", "https://user:REDACTED@example.com/x?k=REDACTED")
+	check("server request", "/search?q=SECRET", "/search?q=REDACTED")
 	check("no query", "https://example.com/path", "https://example.com/path")
 	check("empty", "", "")
 

@@ -10,7 +10,7 @@ redact prepares values for a log or an error report. It removes the parts that c
 
 ## Keep Secrets Out of Your Logs
 
-A log outlives the request it describes. It is stored, copied, searched, and read by people who were never meant to see a password, an API key, or a visitor's address. redact cleans a value before it gets there, and marks each removed value with `********` so a reader can still see that something was sent. Every function works on a copy, so the request you are still using keeps its credentials.
+A log outlives the request it describes. It is stored, copied, searched, and read by people who were never meant to see a password, an API key, or a visitor's address. redact cleans a value before it gets there, and marks each removed value with `REDACTED` so a reader can still see that something was sent. Every function works on a copy, so the request you are still using keeps its credentials.
 
 ### Redact a URL
 
@@ -18,7 +18,7 @@ A log outlives the request it describes. It is stored, copied, searched, and rea
 
 - **The scheme, host, path, and username kept**, because they say where a request went and which account sent it.
 - **Every query parameter named once, in sorted order, with its value replaced.** Every value is replaced, not only the ones with suspicious names, because services spell their keys differently (`apiKey`, `key`, `api_key`), and an ordinary value such as a street address is personal data.
-- **Any password replaced.** It reads as `%2A%2A%2A%2A%2A%2A%2A%2A`, because a URL escapes the asterisks in its userinfo.
+- **Any password replaced**, with the username kept.
 - **The fragment removed**, because an OAuth implicit grant returns its access token there.
 - **A query pair that does not parse dropped**, instead of reported as it arrived.
 
@@ -44,8 +44,8 @@ request.Header.Set("Authorization", "Bearer SECRET")
 // Redact the URL and the headers before either reaches the log
 header := redact.Header(request.Header)
 
-log.Println(request.Method, redact.URL(request.URL))      // GET https://example.com/search?q=********
-log.Println("Authorization:", header.Get("Authorization")) // Authorization: ********
+log.Println(request.Method, redact.URL(request.URL))      // GET https://example.com/search?q=REDACTED
+log.Println("Authorization:", header.Get("Authorization")) // Authorization: REDACTED
 ```
 
 ## No Warranty

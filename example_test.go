@@ -25,8 +25,8 @@ func Example() {
 	fmt.Println("Authorization:", header.Get("Authorization"))
 	fmt.Println("Accept:", header.Get("Accept"))
 	// Output:
-	// GET https://example.com/search?q=********
-	// Authorization: ********
+	// GET https://example.com/search?q=REDACTED
+	// Authorization: REDACTED
 	// Accept: text/html
 }
 
@@ -42,7 +42,7 @@ func ExampleHeader() {
 	fmt.Println(result.Get("Cookie"))
 	fmt.Println(result.Get("Content-Type"))
 	// Output:
-	// ********
+	// REDACTED
 	// application/json
 }
 
@@ -53,8 +53,8 @@ func ExampleURLString() {
 	fmt.Println(redact.URLString("https://example.com/hook?token=SECRET"))
 	fmt.Println(redact.URLString("://example.com/hook?token=SECRET"))
 	// Output:
-	// https://example.com/hook?token=********
-	// ********
+	// https://example.com/hook?token=REDACTED
+	// REDACTED
 }
 
 // ExampleURLError redacts the URL that an HTTP client quotes in its error
@@ -63,7 +63,7 @@ func ExampleURLError() {
 	err := &url.Error{Op: "Get", URL: "https://example.com/search?apiKey=SECRET", Err: errors.New("connection refused")}
 
 	fmt.Println(redact.URLError(err))
-	// Output: Get "https://example.com/search?apiKey=********": connection refused
+	// Output: Get "https://example.com/search?apiKey=REDACTED": connection refused
 }
 
 // ExampleURL redacts a URL before it is written to a log
@@ -79,5 +79,5 @@ func ExampleURL() {
 
 	// Each query value and the password become the placeholder, and the fragment is removed
 	fmt.Println(redact.URL(address))
-	// Output: https://user:%2A%2A%2A%2A%2A%2A%2A%2A@example.com/search?apiKey=********&q=********
+	// Output: https://user:REDACTED@example.com/search?apiKey=REDACTED&q=REDACTED
 }

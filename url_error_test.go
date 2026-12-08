@@ -23,7 +23,7 @@ func TestURLError(t *testing.T) {
 	require.ErrorAs(t, err, &urlError)
 	require.NotNil(t, urlError)
 	require.Equal(t, "Get", urlError.Op)
-	require.Equal(t, "https://example.com/search?apiKey=********", urlError.URL)
+	require.Equal(t, "https://example.com/search?apiKey=REDACTED", urlError.URL)
 	require.True(t, urlError.Timeout())
 	require.ErrorIs(t, err, context.DeadlineExceeded)
 	require.NotContains(t, err.Error(), "SECRET")
