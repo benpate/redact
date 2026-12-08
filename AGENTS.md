@@ -6,7 +6,7 @@ Prepares values for logs and error reports. [README.md](README.md) describes the
 
 - **Import nothing but the standard library.** This package is the last line of Emissary's `.dependencies.txt`, below derp, so that derp can depend on it. Importing any benpate library here creates a cycle, and every package in the stack inherits a third-party import. testify is used in tests only.
 - **`URLError` returns a `*url.Error`, not a derp error.** The package cannot import derp, and it creates no errors of its own: it copies the caller's.
-- **A change here changes every HTTP error that derp records.** derp's `NewHTTPError` and `WrapHTTPError` call `Header`, `URL`, and `URLError`, and derp keeps no redaction of its own. Tests in derp and Emissary spell the placeholder out in the URLs they expect, so a change to `Placeholder` breaks them.
+- **A change here changes every HTTP error that derp records.** derp's `NewHTTPError` and `WrapHTTPError` call `Header`, `URL`, and `URLError`, and derp keeps no redaction of its own. Two of derp's tests spell the placeholder out in the URLs they expect, so a change to `Placeholder` breaks them. Emissary's tests build theirs from `Placeholder`.
 
 ## URLs
 
