@@ -30,6 +30,17 @@ The path is kept as it is. If your application puts a token in a URL's path, rep
 
 When `http.Client` cannot reach a server, its error quotes the whole URL it tried, query string included. `redact.URLError` returns a copy of that `*url.Error` with its URL redacted. The copy keeps the operation and the cause, so `errors.Is`, `errors.As`, and `Timeout()` still work. Only the outermost error is replaced, so call it before you wrap the error in anything else.
 
+### Redact an Email Address
+
+`redact.Email` replaces every word in a text that looks like an email address. A word is the text between spaces and the punctuation that surrounds an address (`<>()[],;:"'`), and it looks like an address when it has an `@` with text on both sides. Use it on a mail server's reply, or on any error message that can quote one:
+
+```go
+redact.Email("5.1.1 <sarah@example.com>: Recipient address rejected")
+// 5.1.1 <REDACTED>: Recipient address rejected
+```
+
+The whole address is replaced, domain included, because a personal domain names its owner. The match is loose on purpose: it does not check that a word is a valid address, because a typo of a real address names its owner just as well. So a fediverse handle (`@sarah@example.com`), a `mailto:` link, or a URL with a password is redacted too. A quoted local part (`"sarah connor"@example.com`) and an encoded `@` (`%40`) are not recognized.
+
 ### Redact Headers
 
 `redact.Header` returns a copy of an `http.Header` with the value of each credential replaced: `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `Signature`, `Api-Key`, `Apikey`, `X-Api-Key`, `X-Auth-Token`, and `X-Csrf-Token`, in any letter case. Every other header is kept, because headers like `Accept` and `Content-Type` are often what explains a failure. `redact.IsSensitiveHeader` answers the same question for one name, for code that formats headers by hand.

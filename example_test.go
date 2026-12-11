@@ -81,3 +81,12 @@ func ExampleURL() {
 	fmt.Println(redact.URL(address))
 	// Output: https://user:REDACTED@example.com/search?apiKey=REDACTED&q=REDACTED
 }
+
+// ExampleEmail redacts the address that a mail server repeats in its refusal
+func ExampleEmail() {
+
+	reply := "5.1.1 <sarah@connor.example>: Recipient address rejected: User unknown"
+
+	fmt.Println(redact.Email(reply))
+	// Output: 5.1.1 <REDACTED>: Recipient address rejected: User unknown
+}

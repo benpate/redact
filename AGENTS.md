@@ -19,6 +19,13 @@ Prepares values for logs and error reports. [README.md](README.md) describes the
 - **`URL` redacts a copy, and replaces `User` instead of changing it.** The caller's URL usually belongs to a live request, and the copy shares its `*url.Userinfo` with the original.
 - **`URLError` replaces only the outermost error.** It uses a type assertion, not `errors.As`, because a wrapper's chain cannot be rebuilt around a new error. `errors.Is` against the cause still works, but `errors.Is` against the original `*url.Error` does not, because the copy is a new pointer.
 
+## Email addresses
+
+- **`Email` redacts any word with an `@` inside it, and does not check that the word parses.** `mail.ParseAddress` rejects `sarah@example.com.` at the end of a server's sentence and typos such as `sarah..connor@gmail.com`, and each of those still names a person (BUG-006096). Redacting too much costs a less readable log line; redacting too little is the leak.
+- **The domain is redacted with the address.** A personal domain names its owner as well as the local part does.
+- **`Placeholder` must contain no `@` and no delimiter**, or a second pass redacts it again. `TestEmail_PlaceholderIsOneWord` checks this.
+- **Delimiters are ASCII bytes, and the scan is by byte.** An ASCII byte never occurs inside a multi-byte UTF-8 sequence, so invalid UTF-8 cannot split or merge a word. `FuzzEmail` compares its words with `strings.FieldsFunc` for the same reason.
+
 ## Headers
 
 - **A header is listed only when its value is a credential.** `Digest`, `Signature-Input`, and `WWW-Authenticate` are left out: they describe a credential without containing one.

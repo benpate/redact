@@ -7,7 +7,8 @@
 // in sorted order, replaces every query value and any password, and removes the fragment.
 // URLString does the same for a URL stored as text, and URLError for the URL that a
 // *url.Error quotes. Header replaces the value of each header that IsSensitiveHeader names
-// as a credential, such as Authorization and Cookie, and keeps the rest.
+// as a credential, such as Authorization and Cookie, and keeps the rest. Email replaces
+// every word that has an @ inside it, such as the address a mail server repeats in a refusal.
 //
 // Every function works on a copy, so the caller's value is unchanged. Redaction is a
 // mitigation, not a guarantee: a credential in a URL's path is kept, so a caller that puts
