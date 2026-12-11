@@ -23,6 +23,7 @@ Prepares values for logs and error reports. [README.md](README.md) describes the
 
 - **`Email` redacts any word with an `@` inside it, and does not check that the word parses.** `mail.ParseAddress` rejects `sarah@example.com.` at the end of a server's sentence and typos such as `sarah..connor@gmail.com`, and each of those still names a person (BUG-006096). Redacting too much costs a less readable log line; redacting too little is the leak.
 - **The domain is redacted with the address.** A personal domain names its owner as well as the local part does.
+- **Characters that are legal inside an address are never delimiters.** An apostrophe (`sean.o'brien@`) or a square bracket (`sarah@[192.0.2.1]`) that ended a word would leave part of the address in the log. The `:` inside an IPv6 literal still splits it; `TestEmail` pins that case.
 - **`Placeholder` must contain no `@` and no delimiter**, or a second pass redacts it again. `TestEmail_PlaceholderIsOneWord` checks this.
 - **Delimiters are ASCII bytes, and the scan is by byte.** An ASCII byte never occurs inside a multi-byte UTF-8 sequence, so invalid UTF-8 cannot split or merge a word. `FuzzEmail` compares its words with `strings.FieldsFunc` for the same reason.
 

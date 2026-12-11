@@ -24,9 +24,8 @@ func Email(value string) string {
 			continue
 		}
 
-		word := value[start:index]
-
-		if looksLikeEmail(word) {
+		// Copy the word, or Placeholder in its place
+		if word := value[start:index]; looksLikeEmail(word) {
 			result.WriteString(Placeholder)
 		} else {
 			result.WriteString(word)
@@ -44,6 +43,20 @@ func Email(value string) string {
 	return result.String()
 }
 
+// isEmailDelimiter returns TRUE if character ends a word: ASCII whitespace,
+// or punctuation that surrounds an address in a header or a mail server's reply
+func isEmailDelimiter(character byte) bool {
+
+	// Apostrophes and square brackets are legal inside an address, so they never end a word
+	switch character {
+	case ' ', '\t', '\n', '\v', '\f', '\r',
+		'<', '>', '(', ')', ',', ';', ':', '"':
+		return true
+	}
+
+	return false
+}
+
 // looksLikeEmail returns TRUE if word has an @ that is neither its first nor its last character
 func looksLikeEmail(word string) bool {
 
@@ -53,17 +66,4 @@ func looksLikeEmail(word string) bool {
 	}
 
 	return strings.Contains(word[1:len(word)-1], "@")
-}
-
-// isEmailDelimiter returns TRUE if character ends a word: ASCII whitespace,
-// or punctuation that surrounds an address in a header or a mail server's reply
-func isEmailDelimiter(character byte) bool {
-
-	switch character {
-	case ' ', '\t', '\n', '\v', '\f', '\r',
-		'<', '>', '(', ')', '[', ']', ',', ';', ':', '"', '\'':
-		return true
-	}
-
-	return false
 }

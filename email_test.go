@@ -37,6 +37,11 @@ func TestEmail(t *testing.T) {
 	check("plus tag", "sarah+news@connor.example", "REDACTED")
 	check("unicode local part", "søren@kierkegaard.example", "REDACTED")
 	check("tab and newline", "to:\tsarah@connor.example\n", "to:\tREDACTED\n")
+	check("apostrophe in local part", "<sean.o'brien@connor.example>", "<REDACTED>")
+	check("apostrophe at start", "mary'jane@connor.example", "REDACTED")
+	check("single quotes", "'sarah@connor.example'", "REDACTED")
+	check("address literal", "<sarah@[192.0.2.1]>", "<REDACTED>")
+	check("IPv6 address literal", "sarah@[IPv6:2001:db8::1]", "REDACTED:2001:db8::1]")
 
 	// Addresses that mail.ParseAddress rejects, which must still be redacted
 	check("trailing period", "does not exist: sarah@connor.example.", "does not exist: REDACTED")
@@ -59,7 +64,7 @@ func TestEmail(t *testing.T) {
 		"RCPT TO:<REDACTED> NOTIFY=FAILURE ORCPT=rfc822;REDACTED")
 	check("go-simple-mail header error",
 		"Mail Error: mail: expected single address, got \"x\"; Header: [To] Address: [sarah@connor.example x]",
-		"Mail Error: mail: expected single address, got \"x\"; Header: [To] Address: [REDACTED x]")
+		"Mail Error: mail: expected single address, got \"x\"; Header: [To] Address: REDACTED x]")
 
 	// Forms that are not recognized, pinned so that a change is noticed
 	check("quoted local part", `"sarah connor"@connor.example`, `"sarah connor"@connor.example`)
